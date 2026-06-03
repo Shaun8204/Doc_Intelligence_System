@@ -1,0 +1,15 @@
+{"query": "Can this contract be terminated early?", "intent": "termination", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "What are the payment terms?", "intent": "payment", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "How is confidential information protected?", "intent": "confidentiality", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "What happens if we want to leave before the contract ends?", "intent": "termination", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "Is there an early termination fee?", "intent": "termination", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "Does the agreement auto-renew?", "intent": "renewal", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "Which state law governs this agreement?", "intent": "governing_law", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "How are disputes resolved?", "intent": "dispute_resolution", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "When are invoices due?", "intent": "payment", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "What notice period is required for termination?", "intent": "termination", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "What personal data do you collect?", "intent": "privacy", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "How long do you keep my data?", "intent": "privacy", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "Can I request deletion of my personal data?", "intent": "privacy", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "What is the cure period for a material breach?", "intent": "termination", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}
+{"query": "Is arbitration required for disputes?", "intent": "dispute_resolution", "relevant_clause_ids": ["clause_0001"], "doc_ids": []}

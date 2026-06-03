@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.cover
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+# virtualenv
+.venv/
+venv/
+ENV/
+
+# macOS
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs and runtime files
+*.log
+*.sqlite3
+*.db
+
+# Data / built artifacts
+data/faiss.index
+data/faiss_ids.json
+
+# environment files
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# npm
+node_modules/
+
+# Docker build
+**/docker-compose.override.yml
+
+# Git
+*.patch
+
+# Document intelligence system temp files
+*.tmp
+*.cache

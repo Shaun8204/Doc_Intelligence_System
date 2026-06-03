@@ -1,0 +1,48 @@
+app:
+  name: document-intelligence-system
+  env: dev
+  log_level: INFO
+
+storage:
+  db_path: data/docintel.db
+  faiss_index_path: data/faiss.index
+  faiss_idmap_path: data/faiss_ids.json
+
+models:
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  rerank_model: cross-encoder/ms-marco-MiniLM-L-6-v2
+  summarizer_model: t5-small
+  intent_model_path: models/intent-distilbert
+  nli_model: cross-encoder/nli-deberta-v3-base
+
+retrieval:
+  top_k: 30
+  top_n: 5
+  rerank_threshold: 0.15
+  confidence_low_threshold: 0.35
+  nli_entailment_threshold: 0.5
+
+chunking:
+  max_chars: 1200
+  overlap: 150
+
+summarizer:
+  max_length: 130
+  min_length: 25
+  snippet_max_chars: 220
+
+intent:
+  concept_diversity: 0.4
+  concept_top_n: 8
+  fallback_base_score: 0.35
+  fallback_match_weight: 0.2
+  fallback_max_score: 0.95
+
+boosting:
+  intent_pattern_boost: 0.05
+  concept_boost: 0.03
+  retrieval_multiplier: 2
+
+database:
+  connection_timeout: 10
+  wal_mode: true

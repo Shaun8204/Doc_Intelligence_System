@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document Intelligence System</title>
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --panel: #ffffff;
+        --text: #17212b;
+        --subtle: #52606d;
+        --accent: #0b7285;
+        --border: #d9e2ec;
+        --error: #c0392b;
+      }
+      body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background: linear-gradient(120deg, #f8fbff, #f0f5f9); color: var(--text); margin: 0; }
+      .container { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+      .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+      h1 { margin: 0 0 12px 0; }
+      button { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+      input[type="text"], textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin: 8px 0; }
+      .muted { color: var(--subtle); font-size: 13px; }
+      .error { color: var(--error); font-size: 13px; }
+      .citation { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+      pre { white-space: pre-wrap; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Document Intelligence System</h1>
+
+      <div class="card">
+        <h3>1) Upload Contracts / Policies</h3>
+        <input id="files" type="file" multiple accept=".pdf,.txt,.docx" />
+        <button id="ingestBtn" onclick="ingest()">Ingest</button>
+        <div id="ingestStatus" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <h3>2) Ask a question</h3>
+        <input id="query" type="text" value="Can this contract be terminated early?" />
+        <button id="askBtn" onclick="ask()">Ask</button>
+        <div id="result"></div>
+      </div>
+    </div>
+
+    <script>
+      async function ingest() {
+        const files = document.getElementById('files').files;
+        if (!files.length) return;
+        const btn = document.getElementById('ingestBtn');
+        const status = document.getElementById('ingestStatus');
+        btn.disabled = true;
+        status.className = 'muted';
+        status.innerText = 'Ingesting...';
+        try {
+          const form = new FormData();
+          for (const f of files) form.append('files', f);
+          const res = await fetch('/ingest', { method: 'POST', body: form });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({ detail: res.statusText }));
+            throw new Error(err.detail || res.statusText);
+          }
+          const data = await res.json();
+          status.className = 'muted';
+          status.innerText = `Ingested docs: ${data.ingested_docs.join(', ')} | chunks=${data.chunks_created}`;
+        } catch (e) {
+          status.className = 'error';
+          status.innerText = `Error: ${e.message}`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function ask() {
+        const query = document.getElementById('query').value;
+        const btn = document.getElementById('askBtn');
+        const resultDiv = document.getElementById('result');
+        btn.disabled = true;
+        resultDiv.innerHTML = '<p class="muted">Searching...</p>';
+        try {
+          const res = await fetch('/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({ detail: res.statusText }));
+            throw new Error(err.detail || res.statusText);
+          }
+          const data = await res.json();
+
+          let html = '';
+          html += `<p><b>Intent:</b> ${data.intent_label} (${data.intent_confidence.toFixed(3)})</p>`;
+          html += `<p><b>Concepts:</b> ${data.extracted_concepts.join(', ')}</p>`;
+          html += `<p><b>Answer:</b> ${data.final_answer}</p>`;
+          html += '<h4>Evidence</h4><ul>';
+          for (const e of data.bullet_evidence) html += `<li><b>${e.clause_id}</b> [${e.score.toFixed(3)}] - ${e.snippet}</li>`;
+          html += '</ul><h4>Citations</h4>';
+
+          for (const c of data.citations) {
+            html += `<div class="citation"><b>${c.clause_id}</b> | ${c.section_title} | chars ${c.char_range[0]}-${c.char_range[1]} | doc=${c.doc_id}
+              <div><button onclick="loadChunk('${c.doc_id}','${c.clause_id}')">Expand chunk</button><pre id="chunk-${c.doc_id}-${c.clause_id}"></pre></div>
+            </div>`;
+          }
+          resultDiv.innerHTML = html;
+        } catch (e) {
+          resultDiv.innerHTML = `<p class="error">Error: ${e.message}</p>`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function loadChunk(docId, clauseId) {
+        const key = `chunk-${docId}-${clauseId}`;
+        const el = document.getElementById(key);
+        el.textContent = 'Loading...';
+        try {
+          const res = await fetch(`/doc/${docId}/chunks`);
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({ detail: res.statusText }));
+            throw new Error(err.detail || res.statusText);
+          }
+          const data = await res.json();
+          const found = data.find(c => c.clause_id === clauseId);
+          el.textContent = found ? found.chunk_text : 'Chunk not found';
+        } catch (e) {
+          el.textContent = `Error: ${e.message}`;
+        }
+      }
+    </script>
+  </body>
+</html>
